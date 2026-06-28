@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>注册账号 - 吉林师范大学 · 教师资料查询系统</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* 注册页背景 - 与登录页统一 */
+    .login-wrapper {
+      background: url('images/1.jpg') center/cover no-repeat !important;
+    }
+    .login-wrapper::before,
+    .login-wrapper::after {
+      display: none !important;
+    }
+
+    /* 角色 Tabs（学生/教师） */
+    .role-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      background: var(--bg-muted);
+      border-radius: var(--radius);
+      margin-bottom: 18px;
+    }
+    .role-tab {
+      padding: 9px 4px;
+      text-align: center;
+      cursor: pointer;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      transition: all 0.2s var(--ease-out);
+      user-select: none;
+    }
+    .role-tab:hover { color: var(--text-primary); background: var(--bg-elevated); }
+    .role-tab.active {
+      background: var(--gradient-primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(99,102,241,0.35);
+    }
+    .role-tab .rt-emoji { display: block; font-size: 18px; margin-bottom: 2px; }
+
+    /* 右侧说明区 */
+    .login-layout {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 60px;
+      width: 100%;
+      max-width: 1100px;
+      position: relative;
+      z-index: 1;
+    }
+    .login-left { flex: 0 0 460px; }
+    .login-right {
+      flex: 1;
+      color: #fff;
+      max-width: 500px;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-xl);
+      padding: 32px 30px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+    }
+    .login-right h1 {
+      font-size: 2.4rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 16px;
+      letter-spacing: -1px;
+      color: #fff;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    }
+    .login-right h1 .gradient {
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #ec4899 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: none;
+    }
+    .login-right .lead {
+      font-size: 1rem;
+      color: rgba(255, 255, 255, 0.92);
+      line-height: 1.6;
+      margin-bottom: 24px;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    }
+    .tip-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .tip-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: var(--radius);
+      font-size: 0.88rem;
+      color: rgba(255, 255, 255, 0.95);
+      line-height: 1.5;
+    }
+    .tip-list li .tico { flex-shrink: 0; font-size: 16px; }
+
+    /* 字段提示 */
+    .field-hint {
+      font-size: 12px;
+      color: var(--text-tertiary);
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+    .form-control.is-invalid {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.12);
+    }
+    .form-control.is-valid {
+      border-color: var(--success, #10b981);
+    }
+
+    /* 成功提示样式（注册成功后的状态卡片） */
+    .success-card {
+      display: none;
+      text-align: center;
+      padding: 24px 12px;
+    }
+    .success-card.show { display: block; }
+    .success-card .sicon {
+      font-size: 64px;
+      margin-bottom: 12px;
+      animation: pop 0.5s var(--ease-out);
+    }
+    .success-card h3 {
+      font-size: 1.4rem;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+    .success-card p {
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin-bottom: 4px;
+    }
+    .success-card .actions {
+      margin-top: 22px;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+    @keyframes pop {
+      0% { transform: scale(0); }
+      60% { transform: scale(1.2); }
+      100% { transform: scale(1); }
+    }
+
+    /* 底部返回登录链接 */
+    .alt-link {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    .alt-link a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .alt-link a:hover { text-decoration: underline; }
+
+    /* 教师提示横幅 */
+    .role-notice {
+      display: none;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.12) 0%, rgba(245, 158, 11, 0.06) 100%);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      border-left: 3px solid var(--warning, #f59e0b);
+      color: #92400e;
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      font-size: 12.5px;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+    .role-notice.show { display: flex; gap: 8px; align-items: flex-start; }
+    .role-notice .nico { font-size: 16px; flex-shrink: 0; }
+    [data-theme="dark"] .role-notice {
+      background: rgba(245, 158, 11, 0.15);
+      color: #fcd34d;
+    }
+
+    @media (max-width: 980px) {
+      .login-right { display: none; }
+      .login-layout { gap: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="login-wrapper">
+    <div class="deco-circles">
+      <div class="circle"></div>
+      <div class="circle"></div>
+      <div class="circle"></div>
+    </div>
+
+    <div class="login-layout">
+      <div class="login-left">
+        <div class="login-box">
+          <!-- 学校标识 -->
+          <div class="school-badge">
+            <div class="university-crest">
+              <div class="shield">
+                <span class="shield-icon">
+                  <img src="images/logo.png" style="width:52px;height:52px;border-radius:50%;object-fit:cover;" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                  <span style="display:none;font-size:36px;">🎓</span>
+                </span>
+              </div>
+            </div>
+            <div class="school-chinese">吉林师范大学</div>
+            <div class="school-english">Jilin Normal University</div>
+          </div>
+
+          <!-- 标题 -->
+          <div class="login-title">
+            <div class="title-line"><span class="dot"></span></div>
+            <h2>注 册 账 号</h2>
+            <p>Create Your Account</p>
+          </div>
+
+          <!-- 注册表单 -->
+          <form id="registerForm" method="POST" action="pages/common/register.php" target="_self">
+            <div class="error-msg" id="errorMsg"></div>
+
+            <!-- 身份选择 -->
+            <div class="form-group">
+              <label>选择身份</label>
+              <div class="role-tabs">
+                <div class="role-tab active" data-role="student">
+                  <span class="rt-emoji">🎓</span>
+                  学 生
+                </div>
+                <div class="role-tab" data-role="teacher">
+                  <span class="rt-emoji">👨‍🏫</span>
+                  教 师
+                </div>
+              </div>
+            </div>
+
+            <input type="hidden" id="role" name="role" value="student">
+
+            <div class="form-group">
+              <label for="username">用户名 <span style="color:var(--danger)">*</span></label>
+              <input type="text" id="username" name="username" class="form-control"
+                     placeholder="4-20位字母/数字/下划线" required
+                     pattern="^[A-Za-z0-9_]{4,20}$"
+                     autocomplete="username" maxlength="20">
+              <div class="field-hint">登录时使用，注册后不可修改</div>
+            </div>
+
+            <div class="form-group">
+              <label for="real_name">真实姓名 <span style="color:var(--danger)">*</span></label>
+              <input type="text" id="real_name" name="real_name" class="form-control"
+                     placeholder="请输入您的真实姓名" required
+                     maxlength="20" autocomplete="name">
+            </div>
+
+            <div class="form-group">
+              <label for="password">密码 <span style="color:var(--danger)">*</span></label>
+              <input type="password" id="password" name="password" class="form-control"
+                     placeholder="6-20位，须包含字母和数字" required
+                     minlength="6" maxlength="20"
+                     autocomplete="new-password">
+              <div class="field-hint">建议字母+数字组合，避免使用生日等弱密码</div>
+            </div>
+
+            <div class="form-group">
+              <label for="confirm_password">确认密码 <span style="color:var(--danger)">*</span></label>
+              <input type="password" id="confirm_password" name="confirm_password" class="form-control"
+                     placeholder="请再次输入密码" required
+                     minlength="6" maxlength="20"
+                     autocomplete="new-password">
+            </div>
+
+            <div class="form-group">
+              <label for="email">邮箱（选填）</label>
+              <input type="email" id="email" name="email" class="form-control"
+                     placeholder="example@jlnu.edu.cn" maxlength="100"
+                     autocomplete="email">
+            </div>
+
+            <div class="form-group">
+              <label for="phone">手机号（选填）</label>
+              <input type="tel" id="phone" name="phone" class="form-control"
+                     placeholder="11位手机号" maxlength="11"
+                     pattern="^1[3-9]\d{9}$"
+                     autocomplete="tel">
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">立 即 注 册</button>
+
+            <div class="alt-link">
+              已有账号？<a href="index.html">返回登录</a>
+            </div>
+          </form>
+
+          <!-- 注册成功后的状态卡片（默认隐藏） -->
+          <div class="success-card" id="successCard">
+            <div class="sicon">✅</div>
+            <h3 id="successTitle">注册成功！</h3>
+            <p id="successMsg">账号已创建，正在跳转...</p>
+            <div class="actions">
+              <a href="index.html" class="btn btn-primary">前往登录</a>
+            </div>
+          </div>
+
+          <!-- 底部 -->
+          <div class="login-footer">
+            © 2026 吉林师范大学 · 教师资料查询系统 v2.0
+          </div>
+        </div>
+      </div>
+
+      <div class="login-right">
+        <h1>加入我们<br><span class="gradient">开启学习新体验</span></h1>
+        <p class="lead">注册即可使用平台全部基础功能：浏览教师资料、收藏关注、查看课程、记录评价。注册过程简单，三步即可完成。</p>
+        <ul class="tip-list">
+          <li><span class="tico">📝</span><span><strong>学生 / 教师注册</strong>：填写信息后立即可用，无需审核。</span></li>
+          <li><span class="tico">🔒</span><span>密码采用 bcrypt 加密存储，绝不明文保存。</span></li>
+          <li><span class="tico">📧</span><span>遇到问题请联系管理员：<a href="mailto:admin@jlnu.edu.cn" style="color:#fbbf24;">admin@jlnu.edu.cn</a></span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 角色 Tabs 切换
+    document.querySelectorAll('.role-tab').forEach(function(tab) {
+      tab.addEventListener('click', function() {
+        document.querySelectorAll('.role-tab').forEach(function(t) { t.classList.remove('active'); });
+        this.classList.add('active');
+        document.getElementById('role').value = this.dataset.role;
+      });
+    });
+
+    // URL 参数回显（与登录页一致）
+    (function() {
+      var params = new URLSearchParams(window.location.search);
+      var errorMap = {
+        'username_taken': '该用户名已被占用，请换一个',
+        'username_invalid': '用户名格式不正确（4-20位字母/数字/下划线）',
+        'password_weak': '密码强度不够（至少6位，需包含字母和数字）',
+        'password_mismatch': '两次输入的密码不一致',
+        'name_required': '请填写真实姓名',
+        'email_invalid': '邮箱格式不正确',
+        'phone_invalid': '手机号格式不正确',
+        'role_invalid': '无效的身份选择',
+        'db_failed': '数据库连接失败，请稍后重试',
+        'system_error': '系统错误，请稍后重试',
+        'invalid_request': '请求方式错误'
+      };
+      var err = params.get('error');
+      if (err && errorMap[err]) {
+        var el = document.getElementById('errorMsg');
+        el.textContent = errorMap[err];
+        el.classList.add('show');
+      }
+      if (window.history.replaceState && params.get('error')) {
+        var cleanUrl = window.location.pathname + window.location.hash;
+        window.history.replaceState({}, '', cleanUrl);
+      }
+    })();
+
+    // 实时校验反馈
+    function setValidity(input, valid) {
+      input.classList.remove('is-valid', 'is-invalid');
+      input.classList.add(valid ? 'is-valid' : 'is-invalid');
+    }
+
+    document.getElementById('username').addEventListener('input', function() {
+      setValidity(this, /^[A-Za-z0-9_]{4,20}$/.test(this.value));
+    });
+
+    document.getElementById('password').addEventListener('input', function() {
+      var v = this.value;
+      var ok = v.length >= 6 && v.length <= 20 && /[A-Za-z]/.test(v) && /\d/.test(v);
+      setValidity(this, ok);
+      // 同步确认密码状态
+      var cp = document.getElementById('confirm_password');
+      if (cp.value) setValidity(cp, cp.value === v);
+    });
+
+    document.getElementById('confirm_password').addEventListener('input', function() {
+      setValidity(this, this.value === document.getElementById('password').value && this.value.length > 0);
+    });
+
+    document.getElementById('email').addEventListener('input', function() {
+      if (!this.value) { this.classList.remove('is-valid', 'is-invalid'); return; }
+      setValidity(this, /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.value));
+    });
+
+    document.getElementById('phone').addEventListener('input', function() {
+      if (!this.value) { this.classList.remove('is-valid', 'is-invalid'); return; }
+      setValidity(this, /^1[3-9]\d{9}$/.test(this.value));
+    });
+
+    // 提交处理
+    document.getElementById('registerForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      var username = document.getElementById('username').value.trim();
+      var realName = document.getElementById('real_name').value.trim();
+      var password = document.getElementById('password').value;
+      var confirmPwd = document.getElementById('confirm_password').value;
+      var email = document.getElementById('email').value.trim();
+      var phone = document.getElementById('phone').value.trim();
+      var role = document.getElementById('role').value;
+      var errorMsg = document.getElementById('errorMsg');
+
+      errorMsg.classList.remove('show');
+      errorMsg.textContent = '';
+
+      // 前端校验（与服务端保持一致）
+      if (!/^[A-Za-z0-9_]{4,20}$/.test(username)) {
+        errorMsg.textContent = '用户名格式不正确（4-20位字母/数字/下划线）';
+        errorMsg.classList.add('show');
+        return;
+      }
+      if (!realName) {
+        errorMsg.textContent = '请填写真实姓名';
+        errorMsg.classList.add('show');
+        return;
+      }
+      if (password.length < 6 || password.length > 20 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+        errorMsg.textContent = '密码强度不够（至少6位，需包含字母和数字）';
+        errorMsg.classList.add('show');
+        return;
+      }
+      if (password !== confirmPwd) {
+        errorMsg.textContent = '两次输入的密码不一致';
+        errorMsg.classList.add('show');
+        return;
+      }
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        errorMsg.textContent = '邮箱格式不正确';
+        errorMsg.classList.add('show');
+        return;
+      }
+      if (phone && !/^1[3-9]\d{9}$/.test(phone)) {
+        errorMsg.textContent = '手机号格式不正确';
+        errorMsg.classList.add('show');
+        return;
+      }
+      if (!['student', 'teacher'].includes(role)) {
+        errorMsg.textContent = '无效的身份选择';
+        errorMsg.classList.add('show');
+        return;
+      }
+
+      var btn = this.querySelector('button[type="submit"]');
+      var orig = btn.textContent;
+      btn.textContent = '注册中...';
+      btn.disabled = true;
+
+      fetch('pages/common/register.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' },
+        body: 'username=' + encodeURIComponent(username) +
+              '&real_name=' + encodeURIComponent(realName) +
+              '&password=' + encodeURIComponent(password) +
+              '&confirm_password=' + encodeURIComponent(confirmPwd) +
+              '&email=' + encodeURIComponent(email) +
+              '&phone=' + encodeURIComponent(phone) +
+              '&role=' + encodeURIComponent(role)
+      })
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        if (data.success) {
+          // 显示成功卡片
+          document.getElementById('registerForm').style.display = 'none';
+          document.getElementById('successCard').classList.add('show');
+          var msg = document.getElementById('successMsg');
+          if (data.message) msg.textContent = data.message;
+          // 3 秒后跳转到登录页
+          setTimeout(function() { window.location.href = data.redirect || 'index.html'; }, 3000);
+        } else {
+          errorMsg.textContent = data.message || '注册失败，请稍后重试';
+          errorMsg.classList.add('show');
+          btn.textContent = orig;
+          btn.disabled = false;
+        }
+      })
+      .catch(function() {
+        btn.textContent = orig;
+        btn.disabled = false;
+        // 网络异常时回退到普通表单提交
+        e.target.submit();
+      });
+    });
+  </script>
+</body>
+</html>

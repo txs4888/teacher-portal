@@ -1,0 +1,35 @@
+# 运行时配置（含数据库密码）
+config.php
+
+# PHP 临时调试文件
+_*.php
+*.bak
+*~
+
+# 用户上传的真实数据
+uploads/materials/*
+!uploads/materials/.gitkeep
+uploads/teachers/teacher_*.jpg
+uploads/teachers/teacher_*_*.jpg
+uploads/teachers/teacher_*_*.png
+!uploads/teachers/demo_*.jpg
+
+# 系统文件
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# 日志和缓存
+*.log
+runtime/
+sessions/
+
+# 导出/备份
+*.sql.gz
+*.zip
+!docs/**/*.zip

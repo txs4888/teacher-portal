@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>教师资料查询系统 - 吉林师范大学</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* 登录页背景 - 直接用原图，不加滤镜 */
+    .login-wrapper {
+      background: url('images/1.jpg') center/cover no-repeat !important;
+    }
+    .login-wrapper::before,
+    .login-wrapper::after {
+      display: none !important;
+    }
+    /* 注册入口链接 */
+    .alt-link {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    .alt-link a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .alt-link a:hover { text-decoration: underline; }
+
+    /* 注册成功提示横幅 */
+    .registered-banner {
+      display: none;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12) 0%, rgba(16, 185, 129, 0.05) 100%);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-left: 3px solid var(--success, #10b981);
+      color: #065f46;
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 16px;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .registered-banner.show { display: flex; }
+    .registered-banner .rbicon { font-size: 16px; flex-shrink: 0; }
+    [data-theme="dark"] .registered-banner {
+      background: rgba(16, 185, 129, 0.15);
+      color: #6ee7b7;
+    }
+
+    /* 角色选项卡 */
+    .role-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      background: var(--bg-muted);
+      border-radius: var(--radius);
+      margin-bottom: 18px;
+    }
+    .role-tab {
+      padding: 9px 4px;
+      text-align: center;
+      cursor: pointer;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-tertiary);
+      transition: all 0.2s var(--ease-out);
+      user-select: none;
+    }
+    .role-tab:hover { color: var(--text-primary); background: var(--bg-elevated); }
+    .role-tab.active {
+      background: var(--gradient-primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(99,102,241,0.35);
+    }
+    .role-tab .rt-emoji { display: block; font-size: 18px; margin-bottom: 2px; }
+
+    /* 右侧特性展示 */
+    .login-layout {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 60px;
+      width: 100%;
+      max-width: 1100px;
+      position: relative;
+      z-index: 1;
+    }
+    .login-left { flex: 0 0 460px; }
+    .login-right {
+      flex: 1;
+      color: #fff;
+      max-width: 500px;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius-xl);
+      padding: 32px 30px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+    }
+    .login-right h1 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 16px;
+      letter-spacing: -1px;
+      color: #fff;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    }
+    .login-right h1 .gradient {
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #ec4899 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: none;
+    }
+    .login-right .lead {
+      font-size: 1.05rem;
+      color: rgba(255, 255, 255, 0.92);
+      line-height: 1.6;
+      margin-bottom: 28px;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    }
+    .feature-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .feature-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 14px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: var(--radius);
+      transition: all 0.3s var(--ease-out);
+    }
+    .feature-item:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: translateY(-4px);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+    .feature-item .ficon {
+      width: 36px; height: 36px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .feature-item .ftitle {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+      color: #fff;
+    }
+    .feature-item .fdesc {
+      font-size: 0.82rem;
+      color: rgba(255, 255, 255, 0.85);
+      line-height: 1.4;
+    }
+    @media (max-width: 980px) {
+      .login-right { display: none; }
+      .login-layout { gap: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="login-wrapper">
+    <div class="deco-circles">
+      <div class="circle"></div>
+      <div class="circle"></div>
+      <div class="circle"></div>
+    </div>
+
+    <div class="login-layout">
+      <div class="login-left">
+        <div class="login-box">
+          <!-- 学校标识 -->
+          <div class="school-badge">
+            <div class="university-crest">
+              <div class="shield">
+                <span class="shield-icon">
+                  <img src="images/logo.png" style="width:52px;height:52px;border-radius:50%;object-fit:cover;" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+                  <span style="display:none;font-size:36px;">🎓</span>
+                </span>
+              </div>
+            </div>
+            <div class="school-chinese">吉林师范大学</div>
+            <div class="school-english">Jilin Normal University</div>
+          </div>
+
+          <!-- 标题 -->
+          <div class="login-title">
+            <div class="title-line"><span class="dot"></span></div>
+            <h2>教师资料查询系统</h2>
+            <p>Teacher Information Portal</p>
+          </div>
+
+          <!-- 登录表单 -->
+          <form id="loginForm" method="POST" action="pages/common/login.php" target="_self">
+            <div class="error-msg" id="errorMsg"></div>
+
+            <!-- 注册成功回显 -->
+            <div class="registered-banner" id="registeredBanner">
+              <span class="rbicon">✅</span>
+              <span id="registeredMsg"></span>
+            </div>
+
+            <!-- 身份选择 Tabs -->
+            <div class="form-group">
+              <label>选择身份</label>
+              <div class="role-tabs">
+                <div class="role-tab" data-role="admin">
+                  <span class="rt-emoji">🛡️</span>
+                  管理员
+                </div>
+                <div class="role-tab active" data-role="teacher">
+                  <span class="rt-emoji">👨‍🏫</span>
+                  教师
+                </div>
+                <div class="role-tab" data-role="student">
+                  <span class="rt-emoji">🎓</span>
+                  学生
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="username">用户名</label>
+              <input type="text" id="username" name="username" class="form-control" placeholder="请输入用户名" required autocomplete="username">
+            </div>
+
+            <div class="form-group">
+              <label for="password">密码</label>
+              <input type="password" id="password" name="password" class="form-control" placeholder="请输入密码" required autocomplete="current-password">
+            </div>
+
+            <input type="hidden" id="role" name="role" value="teacher">
+
+            <button type="submit" class="btn btn-primary btn-block">登 录</button>
+
+            <div class="alt-link">
+              还没有账号？<a href="register.html">立即注册</a>
+            </div>
+          </form>
+
+          <!-- 测试账号 -->
+          <div class="account-hint">
+            <div class="hint-title">测试账号</div>
+            <div class="accounts">
+              <span class="account-tag" onclick="fillAccount('admin', '123456', 'admin')">
+                <span class="role-icon">🛡️</span> admin
+              </span>
+              <span class="account-tag" onclick="fillAccount('profcsu', '123456', 'teacher')">
+                <span class="role-icon">👨‍🏫</span> profcsu
+              </span>
+              <span class="account-tag" onclick="fillAccount('stu001', '123456', 'student')">
+                <span class="role-icon">🎓</span> stu001
+              </span>
+            </div>
+          </div>
+
+          <!-- 底部 -->
+          <div class="login-footer">
+            © 2026 吉林师范大学 · 教师资料查询系统 v2.0
+          </div>
+        </div>
+      </div>
+
+      <div class="login-right">
+        <h1>发现 <span class="gradient">卓越教师</span><br>开启学习新体验</h1>
+        <p class="lead">一个面向全校师生的现代化信息平台，集教师资料查询、课程浏览、师生互动于一体，让教学更高效、选择更明智。</p>
+        <div class="feature-grid">
+          <div class="feature-item">
+            <div class="ficon">👨‍🏫</div>
+            <div>
+              <div class="ftitle">教师资料库</div>
+              <div class="fdesc">90+ 教师完整档案</div>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="ficon">📚</div>
+            <div>
+              <div class="ftitle">课程查询</div>
+              <div class="fdesc">实时选课数据</div>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="ficon">⭐</div>
+            <div>
+              <div class="ftitle">关注收藏</div>
+              <div class="fdesc">追踪感兴趣老师</div>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="ficon">💬</div>
+            <div>
+              <div class="ftitle">学生评价</div>
+              <div class="fdesc">真实教学反馈</div>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="ficon">📊</div>
+            <div>
+              <div class="ftitle">数据看板</div>
+              <div class="fdesc">可视化教学数据</div>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="ficon">🌗</div>
+            <div>
+              <div class="ftitle">暗色模式</div>
+              <div class="fdesc">护眼主题切换</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 角色 Tabs 切换
+    document.querySelectorAll('.role-tab').forEach(tab => {
+      tab.addEventListener('click', function() {
+        document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+        this.classList.add('active');
+        document.getElementById('role').value = this.dataset.role;
+      });
+    });
+
+    // 页面加载时显示URL中的错误提示 / 注册成功回显
+    (function() {
+      var params = new URLSearchParams(window.location.search);
+      var errorMap = {
+        'wrong_password': '密码错误',
+        'user_not_found': '用户不存在或已被禁用',
+        'incomplete': '请填写完整信息',
+        'invalid_role': '无效的身份选择',
+        'db_failed': '数据库连接失败',
+        'system_error': '系统错误',
+        'invalid_request': '请求方式错误',
+        'expired': '会话已过期，请重新登录'
+      };
+      var err = params.get('error');
+      if (err && errorMap[err]) {
+        var el = document.getElementById('errorMsg');
+        if (el) {
+          el.textContent = errorMap[err];
+          el.classList.add('show');
+        }
+      }
+      // 注册成功回显
+      if (params.get('registered') === '1') {
+        var banner = document.getElementById('registeredBanner');
+        var msg = document.getElementById('registeredMsg');
+        if (banner && msg) {
+          msg.textContent = '注册成功！请使用新账号登录。';
+          banner.classList.add('show');
+        }
+      }
+      if (window.history.replaceState && (params.get('error') || params.get('registered'))) {
+        var cleanUrl = window.location.pathname + window.location.hash;
+        window.history.replaceState({}, '', cleanUrl);
+      }
+    })();
+
+    function fillAccount(username, password, role) {
+      document.getElementById('username').value = username;
+      document.getElementById('password').value = password;
+      document.getElementById('role').value = role;
+      document.querySelectorAll('.role-tab').forEach(t => {
+        t.classList.toggle('active', t.dataset.role === role);
+      });
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      var username = document.getElementById('username').value.trim();
+      var password = document.getElementById('password').value;
+      var role = document.getElementById('role').value;
+      var errorMsg = document.getElementById('errorMsg');
+
+      errorMsg.classList.remove('show');
+      errorMsg.textContent = '';
+
+      if (!username || !password || !role) {
+        errorMsg.textContent = '请填写完整信息';
+        errorMsg.classList.add('show');
+        return;
+      }
+
+      var btn = this.querySelector('button[type="submit"]');
+      var orig = btn.textContent;
+      btn.textContent = '登录中...';
+      btn.disabled = true;
+
+      fetch('pages/common/login.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' },
+        body: 'username=' + encodeURIComponent(username) +
+              '&password=' + encodeURIComponent(password) +
+              '&role=' + encodeURIComponent(role)
+      })
+      .then(function(r) { return r.json(); })
+      .then(function(data) {
+        if (data.success) {
+          btn.textContent = '✓ 登录成功，跳转中...';
+          window.location.href = data.redirect;
+        } else {
+          errorMsg.textContent = data.message || '登录失败';
+          errorMsg.classList.add('show');
+          btn.textContent = orig;
+          btn.disabled = false;
+        }
+      })
+      .catch(function() {
+        btn.textContent = orig;
+        btn.disabled = false;
+        e.target.submit();
+      });
+    });
+  </script>
+</body>
+</html>

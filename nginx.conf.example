@@ -1,0 +1,79 @@
+# ====================================================================
+# Nginx 配置示例 — 教师资料查询系统
+# 复制此文件到 /etc/nginx/conf.d/teacher-portal.conf 然后按需修改
+# ====================================================================
+
+server {
+    listen       80;
+    server_name  your-domain.com;   # ← 改成您的域名或 IP
+    
+    # 项目根目录（按实际部署路径调整）
+    root  /usr/share/nginx/html/teacher-portal;
+    index index.html index.php;
+    
+    charset utf-8;
+    
+    # 访问 / 走 index.html（登录页）
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+    
+    # ===== 关键：允许 uploads 目录被直接访问 =====
+    location /uploads/ {
+        alias /usr/share/nginx/html/teacher-portal/uploads/;
+        autoindex off;
+        # 缓存静态资源（头像、资料等）
+        expires 7d;
+        add_header Cache-Control "public, max-age=604800";
+        # 允许跨域（如果需要）
+        add_header Access-Control-Allow-Origin *;
+    }
+    
+    # ===== 关键：允许 images 目录被直接访问 =====
+    location /images/ {
+        alias /usr/share/nginx/html/teacher-portal/images/;
+        autoindex off;
+        expires 30d;
+    }
+    
+    # ===== 关键：允许 personal-intro 目录被访问 =====
+    location /personal-intro/ {
+        alias /usr/share/nginx/html/teacher-portal/personal-intro/;
+        autoindex off;
+    }
+    
+    # ===== PHP 处理 =====
+    location ~ \.php$ {
+        fastcgi_pass   unix:/run/php-fpm/www.sock;   # ← 按实际 PHP-FPM socket 路径调整
+        # 或者用 TCP: fastcgi_pass 127.0.0.1:9000;
+        fastcgi_index  index.php;
+        fastcgi_param  SCRIPT_FILENAME  $document_root$fastcgi_script_name;
+        include        fastcgi_params;
+        
+        # 超时设置
+        fastcgi_read_timeout 60;
+    }
+    
+    # ===== 静态资源缓存（CSS/JS）=====
+    location ~* \.(css|js|jpg|jpeg|png|gif|ico|svg|woff|woff2|ttf)$ {
+        expires 7d;
+        add_header Cache-Control "public, max-age=604800";
+        access_log off;
+    }
+    
+    # ===== 安全：禁止访问隐藏文件 =====
+    location ~ /\. {
+        deny all;
+        access_log off;
+        log_not_found off;
+    }
+    
+    # ===== 安全：禁止访问 .sql 文件 =====
+    location ~* \.(sql|md|log|ini)$ {
+        deny all;
+    }
+    
+    # ===== 错误页 =====
+    error_page 404 /index.html;
+    error_page 500 502 503 504 /index.html;
+}
