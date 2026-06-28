@@ -206,16 +206,7 @@ MIT License - 详见 [LICENSE](LICENSE) 文件
 ---
 
 ## 👨‍💻 作者
-
-**孙骁** · 数据科学与大数据技术专业 · 大二在读
-
-- 📧 Email: your-email@example.com
-- 🐙 GitHub: [@your-name](https://github.com/your-name)
-- 📝 博客: [CSDN](https://blog.csdn.net/your-name) · [掘金](https://juejin.cn/user/your-id)
-
-> "实战派，讨厌假大空，喜欢命令+原理。" —— 这是我做项目的信条。
-
----
+sx921
 
 ## 🙏 致谢
 
